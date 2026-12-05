@@ -24,9 +24,9 @@ FLAGS=(
   --benchmark-disable-gc
   --benchmark-sort=fullname
 )
-for run in "kuzu kuzu-0.11.3" "ladybugdb ladybug-0.22.1" "neo4j neo4j-2026.09.0" \
+for run in "kuzu kuzu-0.11.3" "ladybugdb ladybug-0.23.1" "neo4j neo4j-2026.09.0" \
   "duckdb duckdb-2.0.1" \
-  "lance_csr lance-csr-0.15.0-memory memory" "lance_csr lance-csr-0.15.0-lazy lazy"; do
+  "lance_csr lance-csr-0.17.0-memory memory" "lance_csr lance-csr-0.17.0-lazy lazy"; do
   read -r dir name mode <<< "$run"
   if [ $# -gt 0 ] && [[ ! " $* " =~ " $dir " ]]; then continue; fi
   (cd "$dir" && LANCE_CSR_MODE="${mode:-}" uv run --frozen pytest benchmark_query.py -p no:faulthandler "${FLAGS[@]}" > "../results/$name.txt" 2>&1)

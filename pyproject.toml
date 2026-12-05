@@ -9,8 +9,8 @@ requires-python = ">=3.13"
 dependencies = [
     "duckdb==2.0.1",
     "kuzu>=0.11.3",
-    "ladybug>=0.23.1",
-    "lance-csr==0.15.0",
+    "ladybug==0.23.1",
+    "lance-csr==0.17.0",
     "neo4j>=6.1.0",
     "polars>=1.37.1",
     "pyarrow>=23.0.0",

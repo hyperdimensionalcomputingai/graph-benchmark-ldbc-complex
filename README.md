@@ -155,25 +155,25 @@ The runner uses at least five measured rounds per query, `time.perf_counter`, di
 
 [`results/`](results/) contains saved benchmark output, and [`results/compare.py`](results/compare.py) prints a comparison table; output from older engine versions is kept in [`results/archived/`](results/archived/). Results apply to the engine versions and deployment configurations recorded with each run. Before comparing systems, use a documented machine, database configuration and benchmark protocol.
 
-The saved runs below used an Apple M5 with 24 GB RAM and macOS 26.6.2. Neo4j and Kuzu ran on 2026-10-24; Ladybug 0.22.1 ran on 2026-11-01 (2026-11-02 UTC) as a repeat run after the machine was quiet. lance-csr 0.15.0 was run on its own with `./run_benchmarks.sh lance_csr` on 2026-11-26 (the first of two back-to-back runs; the second was within 10% of it on 27 of 28 measurements and 14% slower on IC6 in memory), as recorded by the runner in [`results/environment.yml`](results/environment.yml), on AC power, using the existing `graph_lance/` datasets written by pylance 14.0.3. Other engines were not re-run for this upgrade.
+The saved runs below used an Apple M5 with 24 GB RAM, on AC power. Neo4j and Kuzu ran on 2026-10-24 under macOS 26.6.2. Ladybug 0.23.1, lance-csr 0.17.0 and DuckDB 2.0.1 (with DuckPGQ build `7e300af593`) ran on 2026-12-05 under macOS 27.2.1, with `./run_benchmarks.sh lance_csr duckdb` followed by `./run_benchmarks.sh ladybugdb`, as recorded by the runner in [`results/environment.yml`](results/environment.yml). Each saved run is the first of two back-to-back runs. The second was within 10% of it on 26 of 28 lance-csr measurements (12% slower on IC7 in memory, 18% on IC13 lazily), 13 of 14 for Ladybug (22% slower on IC14) and 10 of 14 for DuckDB (IC1 and IC7 11–12% slower, IC5 and IC12 13–14% faster). Ladybug used the existing SF1 database and indexes, lance-csr the existing `graph_lance/` datasets written by pylance 14.0.3, and DuckDB a database freshly built by `duckdb/build_graph.py`. Neo4j and Kuzu were not re-run.
 
 The table gives mean latencies in milliseconds. Each number in brackets is Neo4j's latency divided by that engine's (higher is faster than Neo4j); `n/a` marks a wrong answer or error. These are separate runs with one fixed parameter set per query, not a controlled same-session comparison of versions.
 
-| Query | neo4j-2026.09.0 (ms) | kuzu-0.11.3 (ms) | ladybug-0.22.1 (ms) | lance-csr-0.15.0-lazy (ms) | lance-csr-0.15.0-memory (ms) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| IC1 | 51.4 | 13.5 (3.80x) | 36.8 (1.40x) | 34.8 (1.48x) | 24.7 (2.08x) |
-| IC2 | 44.7 | 25.0 (1.79x) | 6.1 (7.34x) | 24.0 (1.87x) | 2.4 (18.40x) |
-| IC3 | 894.9 | 105.2 (8.51x) | 116.3 (7.69x) | 171.5 (5.22x) | 25.4 (35.19x) |
-| IC4 | 13.1 | 29.7 (0.44x) | 5.6 (2.34x) | 12.8 (1.02x) | 5.6 (2.31x) |
-| IC5 | 1022.6 | 747.7 (1.37x) | 263.0 (3.89x) | 93.0 (10.99x) | 73.2 (13.98x) |
-| IC6 | 231.2 | 1114.8 (0.21x) | 9.6 (23.97x) | 21.2 (10.89x) | 19.4 (11.94x) |
-| IC7 | 7.1 | 453.7 (0.02x) | 304.7 (0.02x) | 13.5 (0.53x) | 9.8 (0.73x) |
-| IC8 | 3.0 | 73.4 (0.04x) | 0.9 (3.44x) | 3.3 (0.91x) | 2.4 (1.28x) |
-| IC9 | 802.3 | 131.0 (6.13x) | 57.1 (14.05x) | 221.4 (3.62x) | 35.8 (22.43x) |
-| IC10 | 91.7 | 74.9 (1.22x) | 11.5 (7.94x) | 29.4 (3.11x) | 20.7 (4.43x) |
-| IC11 | 11.0 | 4.7 (2.34x) | 1.7 (6.53x) | 5.5 (1.99x) | 3.0 (3.71x) |
-| IC12 | 133.9 | 92.3 (1.45x) | 22.8 (5.88x) | 20.2 (6.61x) | 16.0 (8.36x) |
-| IC13 | 0.9 | 14.2 (0.06x) | 48.5 (0.02x) | 1.5 (0.62x) | 1.1 (0.82x) |
-| IC14 | 522.6 | 1871.2 (0.28x) | 88.0 (5.94x) | 277.9 (1.88x) | 249.2 (2.10x) |
+| Query | neo4j-2026.09.0 (ms) | kuzu-0.11.3 (ms) | ladybug-0.23.1 (ms) | lance-csr-0.17.0-lazy (ms) | lance-csr-0.17.0-memory (ms) | duckdb-2.0.1 (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| IC1 | 51.4 | 13.5 (3.80x) | 9.6 (5.36x) | 25.5 (2.02x) | 19.2 (2.68x) | 20.6 (2.49x) |
+| IC2 | 44.7 | 25.0 (1.79x) | 5.8 (7.72x) | 22.9 (1.95x) | 1.9 (24.02x) | 5.4 (8.29x) |
+| IC3 | 894.9 | 105.2 (8.51x) | 71.1 (12.59x) | 160.3 (5.58x) | 21.1 (42.44x) | 20.4 (43.82x) |
+| IC4 | 13.1 | 29.7 (0.44x) | 3.2 (4.05x) | 11.9 (1.10x) | 5.2 (2.49x) | 3.7 (3.49x) |
+| IC5 | 1022.6 | 747.7 (1.37x) | 127.7 (8.01x) | 69.6 (14.69x) | 45.4 (22.53x) | 79.4 (12.88x) |
+| IC6 | 231.2 | 1114.8 (0.21x) | 8.8 (26.42x) | 22.7 (10.20x) | 20.8 (11.11x) | 18.5 (12.50x) |
+| IC7 | 7.1 | 453.7 (0.02x) | 14.0 (0.51x) | 13.1 (0.55x) | 9.6 (0.75x) | 11.7 (0.61x) |
+| IC8 | 3.0 | 73.4 (0.04x) | 0.8 (3.69x) | 2.6 (1.16x) | 1.6 (1.90x) | 10.6 (0.28x) |
+| IC9 | 802.3 | 131.0 (6.13x) | 55.6 (14.42x) | 274.4 (2.92x) | 35.5 (22.59x) | 29.7 (27.05x) |
+| IC10 | 91.7 | 74.9 (1.22x) | 7.5 (12.18x) | 25.5 (3.60x) | 16.7 (5.50x) | 8.9 (10.28x) |
+| IC11 | 11.0 | 4.7 (2.34x) | 1.5 (7.52x) | 4.9 (2.27x) | 2.7 (4.11x) | 17.1 (0.64x) |
+| IC12 | 133.9 | 92.3 (1.45x) | 19.4 (6.91x) | 12.8 (10.48x) | 10.1 (13.20x) | 18.4 (7.28x) |
+| IC13 | 0.9 | 14.2 (0.06x) | 0.8 (1.22x) | 1.3 (0.69x) | 1.0 (0.92x) | 17.9 (0.05x) |
+| IC14 | 522.6 | 1871.2 (0.28x) | 36.7 (14.22x) | 252.3 (2.07x) | 240.5 (2.17x) | 41.2 (12.69x) |
 
-Every engine returned the golden answer for all 14 queries. lance-csr with its data in memory had the lowest mean on five queries (IC2, IC3, IC5, IC9, IC12) and Ladybug on six (IC4, IC6, IC8, IC10, IC11, IC14); Neo4j was fastest on IC7 and IC13, and Kuzu on IC1. Reading lance-csr's datasets lazily from disk was 6–10x slower than the in-memory mode on IC2, IC3 and IC9, and up to about 2x slower elsewhere. lance-csr now runs Neo4j's official IC14 text, which takes about 250 ms; an equivalent rewrite without `reduce()`, documented in the [lance-csr README](lance_csr/README.md#alternative-ic14-syntax), took about 51 ms on lance-csr 0.9.1 but isn't used here. These observations apply only to this fixture and benchmark configuration.
+Every engine returned the golden answer for all 14 queries. Ladybug had the lowest mean on eight queries (IC1, IC4, IC6, IC8, IC10, IC11, IC13, IC14), lance-csr with its data in memory on three (IC2, IC5, IC12) and DuckDB on two (IC3, IC9); Neo4j was fastest on IC7. On IC3, DuckDB and in-memory lance-csr were within 4% of each other, less than the run-to-run spread above. Ladybug 0.23.1 was much faster than 0.22.1 on IC7 (304.7 to 14.0 ms), IC13 (48.5 to 0.8 ms), IC1 (36.8 to 9.6 ms) and IC14 (88.0 to 36.7 ms), with no query changes. Reading lance-csr's datasets lazily from disk was 8–12x slower than the in-memory mode on IC2, IC3 and IC9, and up to about 2.3x slower elsewhere. lance-csr runs Neo4j's official IC14 text, which takes about 240 ms; an equivalent rewrite without `reduce()`, documented in the [lance-csr README](lance_csr/README.md#alternative-ic14-syntax), took about 51 ms on lance-csr 0.9.1 but isn't used here. DuckDB's IC14 is built from `ANY SHORTEST` distances and a recursive CTE, because DuckPGQ has no `ALL SHORTEST` (see [Query adaptations and checks](#query-adaptations-and-checks)). These observations apply only to this fixture and benchmark configuration.
