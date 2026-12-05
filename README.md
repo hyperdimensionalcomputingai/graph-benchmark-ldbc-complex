@@ -47,6 +47,7 @@ Each engine directory contains its ingestion script, queries and benchmark harne
 | Kuzu | [Setup and ingestion](kuzu/README.md) | Embedded |
 | Ladybug | [Setup and ingestion](ladybugdb/README.md) | Embedded |
 | lance-csr | [Setup and ingestion](lance_csr/README.md) | Embedded, over Lance datasets |
+| DuckDB (DuckPGQ) | [Setup and ingestion](duckdb/README.md) | Embedded, SQL/PGQ over DuckDB tables |
 
 The schema uses separate relationship types such as `postHasCreator` and `commentHasCreator`, and `Place` and `Organisation` nodes with a `type` property. Configure Neo4j using `neo4j/.env.example`; local credentials and database files are ignored by Git.
 
@@ -132,6 +133,7 @@ Each engine's `query.py` implements IC1–IC14. The module docstrings describe t
 - IC1 omits person emails and languages, which ingestion does not load, and uses an explicit null check for missing universities.
 - Kuzu and Ladybug use their shortest-path syntax and `EXISTS` subqueries where required.
 - lance-csr runs Neo4j's text unchanged for all 14 queries. A faster IC14 written without `reduce()` is in the [lance-csr README](lance_csr/README.md#alternative-ic14-syntax), but it isn't used in the saved results.
+- DuckDB (DuckPGQ) uses SQL/PGQ `GRAPH_TABLE` over single-label vertex tables and derived `Message` tables (`Message`, `messageHasCreator`, `messageIsLocatedIn`, `likes`, `replyOf`), expresses `OPTIONAL MATCH` as SQL `LEFT JOIN`s, and builds IC14 from `ANY SHORTEST` distances plus a recursive CTE because DuckPGQ has no `ALL SHORTEST`. A faster union rewrite for 1–2 hop friends is in the [DuckDB README](duckdb/README.md#alternative-12-hop-syntax), but isn't used in the saved results.
 
 Each engine exposes `run_query1` through `run_query14`, with fixed parameters beside the query text. Its benchmark harness calls each query directly and checks the result after timing. Shared golden-answer checks live in [`conftest.py`](conftest.py). Most queries start from person 1131; IC13 and IC14 use person 1131 and person 19791209300775. These are a single fixture, not a representative parameter workload.
 

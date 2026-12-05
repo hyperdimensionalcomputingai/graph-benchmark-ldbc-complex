@@ -228,5 +228,6 @@ social_network-sf1-CsvBasic-StringDateFormatter.tar.zst
 *.lance
 *.duckdb
 *.duckdb.wal
+duckdb/.extensions/
 results/2026*
 logs/
